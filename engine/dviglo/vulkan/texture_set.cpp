@@ -33,7 +33,7 @@ TextureSet::TextureSet(vma::Allocator vma_allocator, vk::Queue queue, u32 queue_
     vk::Device vk_device = vma_allocator.getAllocatorInfo().device;
     vk::Result vk_result;
 
-    // Изображение - белый пиксель
+    // Текстура - белый пиксель
     {
         optional<VulkanImage> optional_texture = VulkanImage::create(uvec2(1, 1), vk::ImageUsageFlagBits::eTransferDst | vk::ImageUsageFlagBits::eSampled);
 
