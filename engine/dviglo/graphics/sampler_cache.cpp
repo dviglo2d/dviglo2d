@@ -67,7 +67,11 @@ SamplerCache::~SamplerCache()
 vk::Sampler SamplerCache::get(const vk::SamplerCreateInfo& sampler_create_info)
 {
     // Указатель хэшировать некорректно
-    assert(sampler_create_info.pNext != nullptr);
+    assert(!sampler_create_info.pNext);
+
+    // Стандарт гарантирует maxSamplerAllocationCount как минимум 4000,
+    // но если сэмплеров слишком много, значит пользователь делает что-то не так
+    assert(samplers_.size() < 256);
 
     // Если в кэше уже есть сэмплер, то возвращаем его
     if (const auto it = samplers_.find(sampler_create_info); it != samplers_.end())

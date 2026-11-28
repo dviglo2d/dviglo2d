@@ -26,9 +26,12 @@ public:
     static SamplerCache* instance() { return instance_; }
 
     // Возвращает true в ret_success, если не было ошибок
-    SamplerCache(bool& ret_success);
+    explicit SamplerCache(bool& ret_success);
 
     ~SamplerCache() override;
+
+    [[nodiscard]]
+    vk::Sampler default_sampler() const { return default_sampler_; }
 
     // Ищет в кэше сэмплер и создаёт новый, если нужного ещё нет
     [[nodiscard]]
