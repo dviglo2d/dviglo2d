@@ -7,17 +7,20 @@
 using namespace std;
 
 
-static FilePickerState file_picker_state = FilePickerState::closed;
-
-void show_save_dialog(const SpriteFont* font, FilePickerState& state)
+namespace
 {
-    if (state != FilePickerState::save_file)
-        return;
 
-    static StrUtf8 result_path = (get_base_path() / "result.fnt").string();
+FilePicker save_file_picker;
 
-    if (file_dialog(state, result_path))
-        font->save(result_path);
+// Инициализируем поля save_file_picker
+const bool static_obj_initialized = []()
+{
+    save_file_picker.mode = FilePickerMode::save_file;
+    save_file_picker.result_text() = (get_base_path() / "result.fnt").string();
+
+    return true;
+}();
+
 }
 
 void show_result_window(const SpriteFont* font, const i64 generation_time_ms)
@@ -81,11 +84,15 @@ void show_result_window(const SpriteFont* font, const i64 generation_time_ms)
                 ig::SetCursorPosX(ig::GetCursorPosX() + offset);
 
                 if (ig::Button(save_button_label.c_str()))
-                    file_picker_state = FilePickerState::save_file;
+                    save_file_picker.is_open = true;
             }
         }
     }
     ig::End(); // Нужно вызывать даже если Begin() вернул false
 
-    show_save_dialog(font, file_picker_state);
+    if (save_file_picker.show())
+    {
+        if (font)
+            font->save(save_file_picker.result_text());
+    }
 }

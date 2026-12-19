@@ -32,23 +32,21 @@ struct FontSettings
 };
 
 static FontSettings font_settings;
-static StrUtf8 src_font_path_inside_open_dialog;
 
-static FilePickerState file_picker_state = FilePickerState::closed;
-
-void show_open_dialog(i64& idle_time_ns, FilePickerState& state)
+namespace
 {
-    if (state != FilePickerState::open_file)
-        return;
 
-    if (file_dialog(state, src_font_path_inside_open_dialog))
-    {
-        if (font_settings.src_path != src_font_path_inside_open_dialog)
-        {
-            font_settings.src_path = src_font_path_inside_open_dialog;
-            idle_time_ns = 0;
-        }
-    }
+FilePicker open_file_picker;
+
+// Инициализируем поля save_file_picker
+const bool static_obj_initialized = []()
+{
+    open_file_picker.mode = FilePickerMode::open_file;
+    open_file_picker.result_text() = (get_base_path() / "result.fnt").string();
+
+    return true;
+}();
+
 }
 
 void show_settings_window(unique_ptr<SpriteFont>& font,
@@ -80,8 +78,8 @@ void show_settings_window(unique_ptr<SpriteFont>& font,
             ig::SameLine();
             if (ig::Button(explore_button_label.c_str()))
             {
-                file_picker_state = FilePickerState::open_file;
-                src_font_path_inside_open_dialog = font_settings.src_path;
+                open_file_picker.result_text() = font_settings.src_path;
+                open_file_picker.is_open = true;
             }
         }
 
@@ -358,5 +356,12 @@ void show_settings_window(unique_ptr<SpriteFont>& font,
         }
     }
 
-    show_open_dialog(idle_time_ns, file_picker_state);
+    if (open_file_picker.show())
+    {
+        if (font_settings.src_path != open_file_picker.result_text())
+        {
+            font_settings.src_path = open_file_picker.result_text();
+            idle_time_ns = 0;
+        }
+    }
 }

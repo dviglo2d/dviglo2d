@@ -11,26 +11,28 @@
 namespace dviglo
 {
 
-bool file_dialog(FilePickerState& state, StrUtf8& path)
+bool FilePicker::show()
 {
     namespace ig = ImGui;
 
-    if (state == FilePickerState::closed)
+    if (!is_open)
         return false;
 
-    const char* title = (state == FilePickerState::save_file) ? "Сохранение файла"
-        : (state == FilePickerState::open_file) ? "Открытие файла" : "Выбор папки";
+    const char* title = (mode == FilePickerMode::save_file) ? "Сохранение файла"
+                        : (mode == FilePickerMode::open_file) ? "Открытие файла" : "Выбор папки";
 
     if (!ig::IsPopupOpen(title))
         ig::OpenPopup(title);
 
-    bool ret = false;
-    bool open = true; // Отлавливаем нажатие на крестик
+    is_open = true;
+
+    // Сменится на true при нажатии кнопки "Открыть" или "Сохранить" (в зависимости от типа диалога)
+    bool confirmed = false;
 
     ig::SetNextWindowPos(ImVec2(100.f, 100.f), ImGuiCond_FirstUseEver);
     ig::SetNextWindowSize(ImVec2(500.f, 500.f), ImGuiCond_FirstUseEver);
 
-    if (ig::BeginPopupModal(title, &open, ImGuiWindowFlags_NoCollapse))
+    if (ig::BeginPopupModal(title, &is_open, ImGuiWindowFlags_NoCollapse))
     {
         // Список файлов
         {
@@ -42,8 +44,8 @@ bool file_dialog(FilePickerState& state, StrUtf8& path)
             ig::EndChild();
         }
 
-        const StrUtf8 action_button_label = (state == FilePickerState::save_file) ? "Сохранить"
-            : (state == FilePickerState::open_file) ? "Открыть" : "Выбрать";
+        const StrUtf8 action_button_label = (mode == FilePickerMode::save_file) ? "Сохранить"
+                                            : (mode == FilePickerMode::open_file) ? "Открыть" : "Выбрать";
 
         const StrUtf8 cancel_button_label = "Отмена";
         const f32 button_width = std::max(calc_button_width(action_button_label), calc_button_width(cancel_button_label));
@@ -51,7 +53,7 @@ bool file_dialog(FilePickerState& state, StrUtf8& path)
         // Текстовое поле с путём
         {
             ig::PushItemWidth(-button_width * 2 - ig::GetStyle().ItemSpacing.x * 2); // Label не нужен
-            ig::InputText("##path", &path, ImGuiInputTextFlags_ElideLeft);
+            ig::InputText("##path", &result_text_, ImGuiInputTextFlags_ElideLeft);
             ig::PopItemWidth();
         }
 
@@ -60,22 +62,19 @@ bool file_dialog(FilePickerState& state, StrUtf8& path)
             ig::SameLine();
             if (ig::Button(action_button_label.c_str(), ImVec2(button_width, 0)))
             {
-                ret = true;
-                state = FilePickerState::closed;
+                is_open = false;
+                confirmed = true;
             }
 
             ig::SameLine();
             if (ig::Button(cancel_button_label.c_str(), ImVec2(button_width, 0)))
-                state = FilePickerState::closed;
+                is_open = false;
         }
 
         ig::EndPopup();
     }
 
-    if (!open) // Пользователь нажал на крестик
-        state = FilePickerState::closed;
-
-    return ret;
+    return confirmed;
 }
 
 } // namespace dviglo
