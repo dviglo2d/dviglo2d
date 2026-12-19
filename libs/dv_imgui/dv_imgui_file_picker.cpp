@@ -11,6 +11,48 @@
 namespace dviglo
 {
 
+constexpr const char* get_title(FilePickerMode mode) noexcept
+{
+    switch (mode)
+    {
+    case FilePickerMode::open_file:
+        return "Открытие файла";
+
+    case FilePickerMode::open_files:
+        return "Открытие файлов";
+
+    case FilePickerMode::save_file:
+
+        return "Сохранение файла";
+
+    /*case FilePickerMode::pick_dir:
+        return "Выбор папки";
+
+    case FilePickerMode::pick_dirs:
+        return "Выбор папок";*/
+    }
+
+    return "";
+}
+
+constexpr const char* get_action_button_label(FilePickerMode mode) noexcept
+{
+    switch (mode)
+    {
+    case FilePickerMode::open_file:
+    case FilePickerMode::open_files:
+        return "Открыть";
+
+    case FilePickerMode::save_file:
+        return "Сохранить";
+
+    //case FilePickerMode::pick_dir:
+    //case FilePickerMode::pick_dirs:  return "Выбрать";
+    }
+
+    return "";
+}
+
 bool FilePicker::show()
 {
     namespace ig = ImGui;
@@ -18,8 +60,7 @@ bool FilePicker::show()
     if (!is_open)
         return false;
 
-    const char* title = (mode == FilePickerMode::save_file) ? "Сохранение файла"
-                        : (mode == FilePickerMode::open_file) ? "Открытие файла" : "Выбор папки";
+    const char* title = get_title(mode);
 
     if (!ig::IsPopupOpen(title))
         ig::OpenPopup(title);
@@ -44,10 +85,8 @@ bool FilePicker::show()
             ig::EndChild();
         }
 
-        const StrUtf8 action_button_label = (mode == FilePickerMode::save_file) ? "Сохранить"
-                                            : (mode == FilePickerMode::open_file) ? "Открыть" : "Выбрать";
-
-        const StrUtf8 cancel_button_label = "Отмена";
+        const char* action_button_label = get_action_button_label(mode);
+        const char* cancel_button_label = "Отмена";
         const f32 button_width = std::max(calc_button_width(action_button_label), calc_button_width(cancel_button_label));
 
         // Текстовое поле с путём
@@ -60,7 +99,7 @@ bool FilePicker::show()
         // Две кнопки
         {
             ig::SameLine();
-            if (ig::Button(action_button_label.c_str(), ImVec2(button_width, 0)))
+            if (ig::Button(action_button_label, ImVec2(button_width, 0)))
             {
                 is_open = false;
                 confirmed = true;
@@ -68,7 +107,7 @@ bool FilePicker::show()
             }
 
             ig::SameLine();
-            if (ig::Button(cancel_button_label.c_str(), ImVec2(button_width, 0)))
+            if (ig::Button(cancel_button_label, ImVec2(button_width, 0)))
             {
                 is_open = false;
                 ig::CloseCurrentPopup();
