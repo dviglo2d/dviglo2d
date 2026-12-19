@@ -100,6 +100,8 @@ void App::show_ui(i64 ns)
 
         ImGui::End();
     }
+
+    //ImGui::ShowMetricsWindow();
 }
 
 void App::update(i64 ns)

@@ -64,11 +64,15 @@ bool FilePicker::show()
             {
                 is_open = false;
                 confirmed = true;
+                ig::CloseCurrentPopup();
             }
 
             ig::SameLine();
             if (ig::Button(cancel_button_label.c_str(), ImVec2(button_width, 0)))
+            {
                 is_open = false;
+                ig::CloseCurrentPopup();
+            }
         }
 
         ig::EndPopup();
