@@ -34,10 +34,26 @@ struct FontSettings
 static FontSettings font_settings;
 static StrUtf8 src_font_path_inside_open_dialog;
 
+static FilePickerState file_picker_state = FilePickerState::closed;
+
+void show_open_dialog(i64& idle_time_ns, FilePickerState& state)
+{
+    if (state != FilePickerState::open_file)
+        return;
+
+    if (file_dialog(state, src_font_path_inside_open_dialog))
+    {
+        if (font_settings.src_path != src_font_path_inside_open_dialog)
+        {
+            font_settings.src_path = src_font_path_inside_open_dialog;
+            idle_time_ns = 0;
+        }
+    }
+}
+
 void show_settings_window(unique_ptr<SpriteFont>& font,
                           i64& generation_time_ms,
-                          i64& idle_time_ns,
-                          FilePickerState& file_picker_state)
+                          i64& idle_time_ns)
 {
     namespace ig = ImGui;
 
@@ -341,19 +357,6 @@ void show_settings_window(unique_ptr<SpriteFont>& font,
             idle_time_ns = -1;
         }
     }
-}
 
-void show_open_dialog(i64& idle_time_ns, FilePickerState& state)
-{
-    if (state != FilePickerState::open_file)
-        return;
-
-    if (file_dialog(state, src_font_path_inside_open_dialog))
-    {
-        if (font_settings.src_path != src_font_path_inside_open_dialog)
-        {
-            font_settings.src_path = src_font_path_inside_open_dialog;
-            idle_time_ns = 0;
-        }
-    }
+    show_open_dialog(idle_time_ns, file_picker_state);
 }

@@ -79,15 +79,11 @@ void App::show_ui(i64 ns)
     // Сколько времени генерировался шрифт
     static i64 generation_time_ms = 0;
 
-    static FilePickerState file_picker_state = FilePickerState::closed;
-
     //ImGui::ShowDemoWindow(nullptr);
 
-    show_settings_window(generated_font_, generation_time_ms, idle_time_ns, file_picker_state);
-    show_result_window(generated_font_.get(), generation_time_ms, file_picker_state);
+    show_settings_window(generated_font_, generation_time_ms, idle_time_ns);
+    show_result_window(generated_font_.get(), generation_time_ms);
     preview_window_->show(generated_font_.get());
-    show_open_dialog(idle_time_ns, file_picker_state);
-    show_save_dialog(generated_font_.get(), file_picker_state);
 
     // Status bar
     {
