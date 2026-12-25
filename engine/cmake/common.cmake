@@ -24,6 +24,8 @@ if(CMAKE_BINARY_DIR MATCHES "^${CMAKE_SOURCE_DIR}")
     message(WARNING "Генерировать проекты в папке с иходниками - плохая идея")
 endif()
 
+include(${CMAKE_CURRENT_LIST_DIR}/fetch.cmake)
+
 # Выводим параметры командной строки
 get_cmake_property(CACHE_VARS CACHE_VARIABLES)
 foreach(cache_var ${CACHE_VARS})
