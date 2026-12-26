@@ -17,6 +17,8 @@
 Для компиляции в Windows запустите `build_mingw.bat` или `build_vs.bat`. Вероятно в скриптах потребуется изменить пути к утилитам.
 Подробнее: [engine/docs/building.md](engine/docs/building.md).
 
+Сторонние библиотеки скачиваются при запуске CMake и кэшируются в папке `_dviglo2d_zip_cache`.
+
 Лиценизя: [MIT](licenses/dviglo/license.txt).
 
 ## Структура репозитория
