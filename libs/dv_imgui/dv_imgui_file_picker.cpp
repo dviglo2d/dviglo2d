@@ -18,8 +18,8 @@ constexpr const char* get_title(FilePickerMode mode) noexcept
     case FilePickerMode::open_file:
         return "Открытие файла";
 
-    case FilePickerMode::open_files:
-        return "Открытие файлов";
+    //case FilePickerMode::open_files:
+    //    return "Открытие файлов";
 
     case FilePickerMode::save_file:
 
@@ -40,7 +40,7 @@ constexpr const char* get_action_button_label(FilePickerMode mode) noexcept
     switch (mode)
     {
     case FilePickerMode::open_file:
-    case FilePickerMode::open_files:
+    //case FilePickerMode::open_files:
         return "Открыть";
 
     case FilePickerMode::save_file:
@@ -68,6 +68,7 @@ bool FilePicker::show()
     {
         ig::OpenPopup(title);
         need_open_ = false;
+        result_.clear();
     }
 
     // Сменится на true при нажатии кнопки "Открыть" или "Сохранить" (в зависимости от типа диалога)
@@ -76,10 +77,8 @@ bool FilePicker::show()
     ig::SetNextWindowPos(ImVec2(100.f, 100.f), ImGuiCond_FirstUseEver);
     ig::SetNextWindowSize(ImVec2(500.f, 500.f), ImGuiCond_FirstUseEver);
 
-    // Без переменной не будет крестика
-    bool unused_open = true;
-
-    if (ig::BeginPopupModal(title, &unused_open, ImGuiWindowFlags_NoCollapse))
+    bool is_open = true; // Без переменной не будет крестика
+    if (ig::BeginPopupModal(title, &is_open, ImGuiWindowFlags_NoCollapse))
     {
         // Список файлов
         {
@@ -95,10 +94,10 @@ bool FilePicker::show()
         const char* cancel_button_label = "Отмена";
         const f32 button_width = std::max(calc_button_width(action_button_label), calc_button_width(cancel_button_label));
 
-        // Текстовое поле с путём
+        // Текстовое поле с вводом
         {
             ig::PushItemWidth(-button_width * 2 - ig::GetStyle().ItemSpacing.x * 2); // Label не нужен
-            ig::InputText("##path", &result_text_, ImGuiInputTextFlags_ElideLeft);
+            ig::InputText("##path", &input_text, ImGuiInputTextFlags_ElideLeft);
             ig::PopItemWidth();
         }
 
@@ -107,14 +106,23 @@ bool FilePicker::show()
             ig::SameLine();
             if (ig::Button(action_button_label, ImVec2(button_width, 0)))
             {
+                assert(result_.size() == 0);
+                result_.push_back(current_dir / input_text);
                 confirmed = true;
                 ig::CloseCurrentPopup();
             }
 
             ig::SameLine();
             if (ig::Button(cancel_button_label, ImVec2(button_width, 0)))
+            {
+                result_.clear();
                 ig::CloseCurrentPopup();
+            }
         }
+
+        // Реагируем на нажатие крестика
+        if (!is_open)
+            result_.clear();
 
         ig::EndPopup();
     }

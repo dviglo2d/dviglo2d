@@ -16,7 +16,8 @@ FilePicker save_file_picker;
 const bool static_obj_initialized = []()
 {
     save_file_picker.mode = FilePickerMode::save_file;
-    save_file_picker.result_text() = (get_base_path() / "result.fnt").string();
+    save_file_picker.current_dir = get_base_path();
+    save_file_picker.input_text = "result.fnt";
 
     return true;
 }();
@@ -92,7 +93,10 @@ void show_result_window(const SpriteFont* font, const i64 generation_time_ms)
 
     if (save_file_picker.show())
     {
+        assert(save_file_picker.result().size() == 1);
+        assert(!save_file_picker.result()[0].empty());
+
         if (font)
-            font->save(save_file_picker.result_text());
+            font->save(save_file_picker.result()[0]);
     }
 }

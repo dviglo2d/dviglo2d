@@ -77,7 +77,8 @@ void show_settings_window(unique_ptr<SpriteFont>& font,
             ig::SameLine();
             if (ig::Button(explore_button_label.c_str()))
             {
-                open_file_picker.result_text() = font_settings.src_path;
+                open_file_picker.current_dir = fs::path(font_settings.src_path).parent_path();
+                open_file_picker.input_text.clear();
                 open_file_picker.open();
             }
         }
@@ -357,9 +358,12 @@ void show_settings_window(unique_ptr<SpriteFont>& font,
 
     if (open_file_picker.show())
     {
-        if (font_settings.src_path != open_file_picker.result_text())
+        assert(open_file_picker.result().size() == 1);
+        assert(!open_file_picker.result()[0].empty());
+
+        if (!fs::equivalent(font_settings.src_path, open_file_picker.result()[0]))
         {
-            font_settings.src_path = open_file_picker.result_text();
+            font_settings.src_path = open_file_picker.result()[0].string();
             idle_time_ns = 0;
         }
     }

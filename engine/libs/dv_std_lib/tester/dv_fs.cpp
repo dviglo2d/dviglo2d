@@ -229,5 +229,16 @@ void test_fs()
         assert(fs::path("///привет").root_name() == "");
         assert(fs::path("///привет").root_directory() == "/");
         assert(fs::path("///привет").root_path() == "/");
+
+        assert(fs::path("///привет").root_name().string() == "");
+#if DV_WINDOWS_MSVC
+        assert(fs::path("///привет").root_directory().string() == "///");
+        assert(fs::path("///привет").root_path().string() == "///");
+#elif DV_WINDOWS_MINGW || DV_LINUX_GCC || DV_LINUX_CLANG
+        assert(fs::path("///привет").root_directory().string() == "/");
+        assert(fs::path("///привет").root_path().string() == "/");
+#else
+        #error
+#endif
     }
 }
