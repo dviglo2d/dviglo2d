@@ -4,20 +4,23 @@
 #include <dv_imgui_misc.hpp>
 #include <dv_math.hpp>
 
+#include <imfilebrowser.h>
+
 using namespace std;
 
 
 namespace
 {
 
-FilePicker save_file_picker;
+ImGui::FileBrowser save_file_dialog(ImGuiFileBrowserFlags_EnterNewFilename);
 
 // Инициализируем поля save_file_picker
 const bool static_obj_initialized = []()
 {
-    save_file_picker.mode = FilePickerMode::save_file;
-    save_file_picker.current_dir = get_base_path();
-    save_file_picker.input_text = "result.fnt";
+    save_file_dialog.SetTitle("Сохранение шрифта");
+    save_file_dialog.SetTypeFilters({ ".fnt" });
+    save_file_dialog.SetPwd(get_base_path());
+    save_file_dialog.SetInputName("result.fnt"); // Имя файла по умолчанию
 
     return true;
 }();
@@ -85,18 +88,24 @@ void show_result_window(const SpriteFont* font, const i64 generation_time_ms)
                 ig::SetCursorPosX(ig::GetCursorPosX() + offset);
 
                 if (ig::Button(save_button_label.c_str()))
-                    save_file_picker.open();
+                    save_file_dialog.Open();
             }
         }
     }
     ig::End(); // Нужно вызывать даже если Begin() вернул false
 
-    if (save_file_picker.show())
+    save_file_dialog.Display();
+
+    if (save_file_dialog.HasSelected())
     {
-        assert(save_file_picker.result().size() == 1);
-        assert(!save_file_picker.result()[0].empty());
+        fs::path save_path = save_file_dialog.GetSelected();
+        save_file_dialog.ClearSelected(); // Обязательно сбрасываем, иначе условие сработает повторно
+
+        // На случай, если пользователь ввёл имя без расширения .fnt
+        if (save_path.extension() != ".fnt")
+            save_path += ".fnt";
 
         if (font)
-            font->save(save_file_picker.result()[0]);
+            font->save(save_path);
     }
 }

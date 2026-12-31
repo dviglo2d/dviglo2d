@@ -6,6 +6,8 @@
 #include <dviglo/main/timer.hpp>
 #include <misc/cpp/imgui_stdlib.h>
 
+#include <imfilebrowser.h>
+
 using namespace glm;
 
 
@@ -36,12 +38,13 @@ static FontSettings font_settings;
 namespace
 {
 
-FilePicker open_file_picker;
+ImGui::FileBrowser open_file_dialog;
 
 // Инициализируем поля open_file_picker
 const bool static_obj_initialized = []()
 {
-    open_file_picker.mode = FilePickerMode::open_file;
+    open_file_dialog.SetTitle("Выбор шрифта");
+    open_file_dialog.SetTypeFilters({ ".ttf", ".otf" });
 
     return true;
 }();
@@ -77,9 +80,8 @@ void show_settings_window(unique_ptr<SpriteFont>& font,
             ig::SameLine();
             if (ig::Button(explore_button_label.c_str()))
             {
-                open_file_picker.current_dir = fs::path(font_settings.src_path).parent_path();
-                open_file_picker.input_text.clear();
-                open_file_picker.open();
+                open_file_dialog.SetPwd(fs::path(font_settings.src_path).parent_path());
+                open_file_dialog.Open();
             }
         }
 
@@ -356,14 +358,16 @@ void show_settings_window(unique_ptr<SpriteFont>& font,
         }
     }
 
-    if (open_file_picker.show())
-    {
-        assert(open_file_picker.result().size() == 1);
-        assert(!open_file_picker.result()[0].empty());
+    open_file_dialog.Display();
 
-        if (!fs::equivalent(font_settings.src_path, open_file_picker.result()[0]))
+    if (open_file_dialog.HasSelected())
+    {
+        fs::path selected_path = open_file_dialog.GetSelected();
+        open_file_dialog.ClearSelected(); // Обязательно сбрасываем, иначе условие сработает повторно
+
+        if (!fs::equivalent(font_settings.src_path, selected_path))
         {
-            font_settings.src_path = open_file_picker.result()[0].string();
+            font_settings.src_path = selected_path.string();
             idle_time_ns = 0;
         }
     }

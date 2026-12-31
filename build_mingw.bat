@@ -1,8 +1,8 @@
 :: Меняем кодировку консоли на UTF-8
 chcp 65001 >nul
 
-:: Указываем путь к cmake.exe и MinGW. Без system32 в PATH ссылки на папки не создаются
-set "PATH=%SystemRoot%\system32;c:\programs\cmake\bin;c:\msys64\ucrt64\bin"
+:: Указываем путь к cmake.exe, git.exe и MinGW. Без system32 в PATH ссылки на папки не создаются
+set "PATH=%SystemRoot%\system32;c:\programs\cmake\bin;c:\Program Files\Git\bin;c:\msys64\ucrt64\bin"
 
 set build_type=Debug
 ::set build_type=Release

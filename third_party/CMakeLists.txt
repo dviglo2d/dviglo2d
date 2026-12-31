@@ -72,3 +72,29 @@ target_compile_definitions(${imgui_target_name} PRIVATE IMGUI_ENABLE_FREETYPE=1)
 
 # Заставляем VS отображать дерево каталогов
 source_group(TREE ${imgui_SOURCE_DIR} FILES ${imgui_source_files})
+
+# =======================================================
+
+# https://github.com/AirGuanZ/imgui-filebrowser
+
+find_program(GIT_EXE git)
+message(STATUS "GIT_EXE = ${GIT_EXE}")
+
+dv_fetch_github_zip(imgui_filebrowser AirGuanZ/imgui-filebrowser 47a1884524d6a3df5d99f70ecc82e1ed0ccd26cf
+                    PATCH_COMMAND git apply --ignore-whitespace ${CMAKE_CURRENT_SOURCE_DIR}/imgui_filebrowser.patch) # Патчим
+
+# Название таргета
+set(imgui_filebrowser_target_name imgui_filebrowser)
+
+# Создаём список файлов
+file(GLOB_RECURSE imgui_filebrowser_source_files CONFIGURE_DEPENDS ${imgui_filebrowser_SOURCE_DIR}/*.h)
+
+# Создаём интерфейсную библиотеку. Интерфейсная библиотека не компилируется,
+# так как состоит только из включаемых файлов
+add_library(${imgui_filebrowser_target_name} INTERFACE ${imgui_filebrowser_source_files})
+
+# Делаем заголовочные файлы доступными таргетам, которые используют библиотеку
+target_include_directories(${imgui_filebrowser_target_name} INTERFACE ${imgui_filebrowser_SOURCE_DIR})
+
+# Заставляем VS отображать дерево каталогов
+source_group(TREE ${imgui_filebrowser_SOURCE_DIR} FILES ${imgui_filebrowser_source_files})

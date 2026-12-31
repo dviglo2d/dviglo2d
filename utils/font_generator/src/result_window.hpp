@@ -2,8 +2,6 @@
 
 #include <dviglo/res/sprite_font.hpp>
 
-#include <dv_imgui_file_picker.hpp>
-
 using namespace dviglo;
 
 

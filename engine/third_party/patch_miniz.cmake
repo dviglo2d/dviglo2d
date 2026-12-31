@@ -7,4 +7,4 @@ file(READ CMakeLists.txt content)
 string(REGEX REPLACE "cmake_minimum_required\\([^\\)]+\\)" "" content ${content})
 
 # Записываем исправленное содержимое
-file(WRITE CMakeLists.txt "${content}")
+file(WRITE CMakeLists.txt ${content})

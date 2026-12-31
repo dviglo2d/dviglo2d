@@ -13,4 +13,4 @@ string(REPLACE "\ninclude(FindPkgConfig)\n" "\n" content ${content})
 string(REPLACE "\ninclude(CPack)\n" "\n" content ${content})
 
 # Записываем исправленное содержимое
-file(WRITE CMakeLists.txt "${content}")
+file(WRITE CMakeLists.txt ${content})
